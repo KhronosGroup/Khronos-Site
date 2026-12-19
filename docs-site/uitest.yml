@@ -24,6 +24,8 @@ asciidoc:
     # This has been sent back upstream in
     #   https://gitlab.com/djencks/asciidoctor-mathjax.js/-/merge_requests/10
     - ./js/asciidoctor-mathjax.js
+    # Asciidoctor Tabs: [tabs] blocks. The UI bundle provides the matching tabs.css and tabs.js.
+    - '@asciidoctor/tabs'
 ui:
   bundle:
     # We build our own bundle from this repository.
