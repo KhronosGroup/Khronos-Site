@@ -1,1 +1,22 @@
-@import "@asciidoctor/tabs"
+@import "@asciidoctor/tabs";
+
+/*
+ * Asciidoctor Tabs hard-codes light colours. Use the theme's variables instead, so that tabs follow
+ * the light and dark themes. The selectors repeat the extension's, so these rules win by coming later.
+ */
+.tablist > ul li,
+.tabpanel {
+  border-color: var(--panel-border-color);
+}
+
+.tablist > ul li,
+.tabpanel,
+.tabs.is-loading .tablist li:first-child::after,
+.tabs:not(.is-loading) .tablist li.is-selected::after {
+  background-color: var(--body-background);
+}
+
+.tabs.is-loading .tablist li:not(:first-child),
+.tabs:not(.is-loading) .tablist li:not(.is-selected) {
+  background-color: var(--panel-background);
+}
