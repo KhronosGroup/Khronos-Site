@@ -35,3 +35,23 @@ stem:[\sqrt{
 
   * latexmath:[\left\lfloor i_G \times 0.5
     \right\rfloor = i_B = i_R]
+
+== Tabs
+
+[tabs]
+====
+First tab::
++
+--
+Text in the first tab, with a listing:
+
+[,c++]
+----
+int main() { return 0; }
+----
+--
+
+Second tab::
++
+Text in the second tab.
+====
