@@ -20,6 +20,7 @@ import argparse
 import filecmp
 import json
 import os
+import posixpath
 import re
 import sys
 import time
@@ -114,7 +115,7 @@ def fix_root_index(site_dir, pr_name):
     """Rewrite root index.html so its meta-refresh stays inside the PR folder.
 
     Antora emits an absolute production URL (e.g. https://github.khronos.org/
-    Vulkan-Site/spec/latest/index.html). When the preview is served from a
+    Khronos-Site/spec/latest/index.html). When the preview is served from a
     subdirectory that URL takes reviewers to the live site instead of the PR
     preview. We walk the URL path segments until we find one that exists as an
     entry in site_dir and use the remainder as a relative redirect.
@@ -252,6 +253,32 @@ def pass1_find_duplicates(site_dir, base_dir, base_index, pr_name,
     return dups, kept, html_stubbed, html_bytes_saved
 
 
+CSS_URL_PAT = re.compile(
+    r'''url\(\s*(?P<q>["']?)(?P<val>[^"')?#]+)(?P<suffix>[?#][^"')]*)?(?P=q)\s*\)''')
+
+
+def rewrite_css_urls(text, rel_css, exact_set):
+    """Point relative url() references to deleted duplicates at the base site.
+
+    Unlike quoted paths in HTML, these resolve against the stylesheet's own
+    directory and are usually unquoted, e.g. url(../img/caret.svg).
+    """
+    css_dir = posixpath.dirname(rel_css)
+    up = '../' * (rel_css.count('/') + 1)
+
+    def _sub(m):
+        val = m.group('val').strip()
+        if val.startswith('/') or ':' in val:
+            return m.group(0)
+        target = posixpath.normpath(posixpath.join(css_dir, val))
+        if target not in exact_set:
+            return m.group(0)
+        q = m.group('q')
+        return f'url({q}{up}{target}{m.group("suffix") or ""}{q})'
+
+    return CSS_URL_PAT.sub(_sub, text)
+
+
 def pass2_rewrite_and_delete(site_dir, dups, stub_paths, pr_name, state):
     if not dups:
         return 0, 0
@@ -321,7 +348,11 @@ def pass2_rewrite_and_delete(site_dir, dups, stub_paths, pr_name, state):
                             return f'{m.group("q")}{up}{u}{m.group("q")}'
                     return m.group(0)
 
-                new_text = path_pat.sub(_sub, text)
+                new_text = text
+                if full.lower().endswith('.css'):
+                    new_text = rewrite_css_urls(
+                        new_text, rel_html.replace(os.sep, '/'), exact_set)
+                new_text = path_pat.sub(_sub, new_text)
                 if new_text != text:
                     try:
                         with open(full, 'w', encoding='utf-8') as f:
