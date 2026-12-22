@@ -38,17 +38,21 @@ DIRSWITHNODE = . docs-site Vulkan-Docs
 # Repositories with submodules
 REPOS_WITH_SUBMODULES = SPIRV-Docs
 
+# SPIRV-Docs is locked to the latest public release commit, so this must
+# be updated when a new public release is made.
+SPIRV_CURRENT_TAG = v1.6.9
+
 # Initialize subdirectory repositories and modules
 # There are no longer any modules
 init: subrepos
 	for repo in $(REPONAMES) ; do \
 	    (echo Pulling repo $$repo: && cd $$repo && git pull) ; \
 	done
-	# Temporary workaround to use 'antora' branch of SPIRV-Docs until
-	# that's merged to main.
+	# Use current SPIR-V release tag by default
 	for repo in $(REPOS_WITH_SUBMODULES) ; do \
-	    if test "$repo" == "SPIRV-Docs" ; then \
-		git switch antora ; \
+	    echo "Switching to SPIRV-Docs tag $(SPIRV_CURRENT_TAG)" ; \
+	    if test "$$repo" == "SPIRV-Docs" ; then \
+		git switch --detach $(SPIRV_CURRENT_TAG) ; \
 	    fi ; \
 	    (cd $$repo && git submodule init) ; \
 	done
